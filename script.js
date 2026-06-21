@@ -28,7 +28,7 @@ const observer = new IntersectionObserver(function(entries) {
 }, observerOptions);
 
 // Observe skill cards and project cards
-document.querySelectorAll('.skill-card, .project-card').forEach(el => {
+document.querySelectorAll('.skill-card, .project-card, .game-info').forEach(el => {
     observer.observe(el);
 });
 
@@ -71,6 +71,122 @@ window.addEventListener('scroll', () => {
         }
     });
 });
+
+// Mini game: catch the star
+const gameArena = document.querySelector('.game-arena');
+const gameTarget = document.getElementById('game-target');
+const gameStart = document.getElementById('game-start');
+const gameReset = document.getElementById('game-reset');
+const gameScore = document.getElementById('game-score');
+const gameTime = document.getElementById('game-time');
+const gameBest = document.getElementById('game-best');
+const gameMessage = document.getElementById('game-message');
+
+if (gameArena && gameTarget && gameStart && gameReset && gameScore && gameTime && gameBest && gameMessage) {
+    const gameState = {
+        score: 0,
+        timeLeft: 20,
+        running: false,
+        timerId: null,
+        bestScore: Number(localStorage.getItem('jonaz-mini-game-best') || 0)
+    };
+
+    gameBest.textContent = gameState.bestScore;
+
+    const setMessage = text => {
+        gameMessage.textContent = text;
+    };
+
+    const randomPosition = () => {
+        const arenaRect = gameArena.getBoundingClientRect();
+        const targetSize = 72;
+        const padding = 24;
+        const maxX = Math.max(padding, arenaRect.width - padding - targetSize);
+        const maxY = Math.max(padding, arenaRect.height - padding - targetSize);
+        const x = padding + Math.random() * (maxX - padding);
+        const y = padding + Math.random() * (maxY - padding);
+
+        gameTarget.style.left = `${x + targetSize / 2}px`;
+        gameTarget.style.top = `${y + targetSize / 2}px`;
+    };
+
+    const showTarget = () => {
+        randomPosition();
+        gameTarget.classList.add('visible');
+    };
+
+    const stopGame = () => {
+        gameState.running = false;
+        clearInterval(gameState.timerId);
+        gameState.timerId = null;
+        gameTarget.classList.remove('visible');
+        gameTarget.style.pointerEvents = 'none';
+
+        if (gameState.score > gameState.bestScore) {
+            gameState.bestScore = gameState.score;
+            localStorage.setItem('jonaz-mini-game-best', String(gameState.bestScore));
+            gameBest.textContent = gameState.bestScore;
+            setMessage(`New best score: ${gameState.bestScore}!`);
+        } else {
+            setMessage(`Time's up! Final score: ${gameState.score}.`);
+        }
+
+        gameStart.textContent = 'Play Again';
+    };
+
+    const startGame = () => {
+        gameState.score = 0;
+        gameState.timeLeft = 20;
+        gameState.running = true;
+        gameScore.textContent = gameState.score;
+        gameTime.textContent = gameState.timeLeft;
+        gameStart.textContent = 'Playing...';
+        setMessage('Catch the star before the timer ends!');
+        showTarget();
+
+        clearInterval(gameState.timerId);
+        gameState.timerId = window.setInterval(() => {
+            gameState.timeLeft -= 1;
+            gameTime.textContent = gameState.timeLeft;
+
+            if (gameState.timeLeft <= 0) {
+                stopGame();
+            }
+        }, 1000);
+    };
+
+    gameTarget.addEventListener('click', () => {
+        if (!gameState.running) {
+            return;
+        }
+
+        gameState.score += 1;
+        gameScore.textContent = gameState.score;
+        setMessage('Nice! Keep going.');
+        showTarget();
+    });
+
+    gameStart.addEventListener('click', startGame);
+    gameReset.addEventListener('click', () => {
+        clearInterval(gameState.timerId);
+        gameState.running = false;
+        gameState.score = 0;
+        gameState.timeLeft = 20;
+        gameScore.textContent = '0';
+        gameTime.textContent = '20';
+        gameTarget.classList.remove('visible');
+        gameStart.textContent = 'Start Game';
+        setMessage('Press Start to begin.');
+    });
+
+    window.addEventListener('resize', () => {
+        if (gameState.running) {
+            showTarget();
+        }
+    });
+
+    setMessage('Press Start to begin.');
+}
 
 // Mobile menu toggle (if needed in future)
 console.log('Portfolio website loaded successfully!');

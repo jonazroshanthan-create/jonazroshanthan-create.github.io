@@ -32,6 +32,7 @@
             <p class="hero-description">Passionate about coding and science. Learning Python every Sunday!</p>
             <div class="hero-buttons">
                 <a href="#projects" class="btn btn-primary">View My Work</a>
+                <a href="#mini-game" class="btn btn-secondary">Play Mini Game</a>
                 <a href="#contact" class="btn btn-secondary">Get In Touch</a>
             </div>
         </div>
@@ -120,6 +121,40 @@
                     <h3>Physics Projects</h3>
                     <p>Physics simulations and educational tools demonstrating scientific concepts.</p>
                     <a href="#" class="project-link">View Code →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mini Game Section -->
+    <section id="mini-game" class="mini-game">
+        <div class="container">
+            <h2 class="section-title">Mini Game</h2>
+            <div class="game-shell">
+                <div class="game-info">
+                    <p class="game-intro">Tap the moving star as many times as you can before time runs out.</p>
+                    <div class="game-stats">
+                        <div class="game-stat">
+                            <span class="stat-label">Score</span>
+                            <span id="game-score" class="stat-value">0</span>
+                        </div>
+                        <div class="game-stat">
+                            <span class="stat-label">Time</span>
+                            <span id="game-time" class="stat-value">20</span>
+                        </div>
+                        <div class="game-stat">
+                            <span class="stat-label">Best</span>
+                            <span id="game-best" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <p id="game-message" class="game-message">Press Start to begin.</p>
+                    <div class="game-actions">
+                        <button id="game-start" class="btn btn-primary" type="button">Start Game</button>
+                        <button id="game-reset" class="btn btn-secondary" type="button">Reset</button>
+                    </div>
+                </div>
+                <div class="game-arena" aria-label="Mini game arena">
+                    <button id="game-target" class="game-target" type="button" aria-label="Catch the star">★</button>
                 </div>
             </div>
         </div>
